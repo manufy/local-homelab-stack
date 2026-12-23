@@ -1,0 +1,158 @@
+name: ops-stack
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.115.0
+    profiles: ["ai"]
+    logging: *default-logging
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    ports:
+      - "127.0.0.1:${LITELLM_PORT:-4000}:4000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - .env
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    restart: unless-stopped
+
+  dozzle:
+    image: amir20/dozzle:v11.6.6
+    logging: *default-logging
+    environment:
+      DOZZLE_AUTH_PROVIDER: oidc
+      DOZZLE_AUTH_OIDC_ISSUER: https://auth.${DOMAIN}/application/o/dozzle-oidc/
+      DOZZLE_AUTH_OIDC_CLIENT_ID: ${DOZZLE_OIDC_CLIENT_ID:?}
+      DOZZLE_AUTH_OIDC_CLIENT_SECRET: ${DOZZLE_OIDC_CLIENT_SECRET:?}
+      DOZZLE_AUTH_OIDC_NAME: Authentik
+      DOZZLE_AUTH_OIDC_ROLES_CLAIM: dozzle_roles
+      SSL_CERT_FILE: /certs/root-ca.pem
+      DOZZLE_AUTH_OIDC_SCOPES: dozzle_roles
+    extra_hosts:
+      - "auth.${DOMAIN}:host-gateway"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./dockerdata/dozzle:/data
+      - ../pki/ca-site/CA.pem:/certs/root-ca.pem:ro
+    restart: unless-stopped
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    logging: *default-logging
+    environment:
+      NODE_EXTRA_CA_CERTS: /certs/root-ca.pem
+    extra_hosts:
+      - "webui.${DOMAIN}:host-gateway"
+      - "openwebui.${DOMAIN}:host-gateway"
+      - "kuma.${DOMAIN}:host-gateway"
+      - "dozzle.${DOMAIN}:host-gateway"
+      - "litellm.${DOMAIN}:host-gateway"
+      - "auth.${DOMAIN}:host-gateway"
+      - "ntfy.${DOMAIN}:host-gateway"
+      - "npm.${DOMAIN}:host-gateway"
+      - "pki.${DOMAIN}:host-gateway"
+      - "ca.${DOMAIN}:host-gateway"
+    volumes:
+      - ./dockerdata/uptime-kuma:/app/data
+      - ../pki/ca-site/CA.pem:/certs/root-ca.pem:ro
+    restart: unless-stopped
+
+  npmplus:
+    image: docker.io/zoeyvid/npmplus:2026-12-19-r1
+    logging: *default-logging
+    container_name: npmplus
+    ports:
+      - "80:80"
+      - "443:443"
+      - "127.0.0.1:${NPM_ADMIN_PORT:-81}:81"
+    extra_hosts:
+      - "auth.${DOMAIN}:host-gateway"
+    environment:
+      - "TZ=${TZ:-UTC}"
+      - "DISABLE_IPV6=true"
+      - "DISABLE_H3_QUIC=true"
+      - "AUTH_REQUEST_AUTHENTIK_UPSTREAM=http://authentik-server:9000"
+      - "OIDC_ISSUER_URL=https://auth.${DOMAIN}/application/o/npmplus/"
+      - "OIDC_CLIENT_ID=${NPM_OIDC_CLIENT_ID:?}"
+      - "OIDC_CLIENT_SECRET=${NPM_OIDC_CLIENT_SECRET:?}"
+      - "OIDC_REDIRECT_DOMAIN=npm.${DOMAIN}"
+      - "OIDC_REQUIRE_VERIFIED_EMAIL=false"
+      - "NODE_EXTRA_CA_CERTS=/certs/ca.pem"
+      - "DEFAULT_CERT_ID=1"
+      - "COOKIE_SECRET=${NPM_COOKIE_SECRET:?}"
+      - "INITIAL_ADMIN_EMAIL=${NPM_ADMIN_EMAIL:?}"
+      - "INITIAL_ADMIN_PASSWORD=${NPM_ADMIN_PASSWORD:?}"
+    volumes:
+      - "./dockerdata/npmplus:/data"
+      - "../pki/ca-site/CA.pem:/certs/ca.pem:ro"
+    restart: unless-stopped
+
+  authentik-postgres:
+    image: postgres:16-alpine
+    logging: *default-logging
+    environment:
+      POSTGRES_DB: authentik
+      POSTGRES_USER: authentik
+      POSTGRES_PASSWORD: ${AUTHENTIK_POSTGRES_PASSWORD:?}
+    volumes:
+      - ./dockerdata/authentik/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U authentik -d authentik"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+
+  authentik-redis:
+    image: redis:7-alpine
+    logging: *default-logging
+    volumes:
+      - ./dockerdata/authentik/redis:/data
+    restart: unless-stopped
+
+  authentik-server:
+    image: ghcr.io/goauthentik/server:2026.11.1
+    logging: *default-logging
+    command: server
+    environment: &authentik-env
+      AUTHENTIK_REDIS__HOST: authentik-redis
+      AUTHENTIK_WEB__BASE_URL: ${AUTHENTIK_WEB__BASE_URL:?}
+      AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS: ${AUTHENTIK_TRUSTED_PROXY_CIDRS:?}
+      AUTHENTIK_POSTGRESQL__HOST: authentik-postgres
+      AUTHENTIK_POSTGRESQL__USER: authentik
+      AUTHENTIK_POSTGRESQL__NAME: authentik
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_POSTGRES_PASSWORD:?}
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?}
+      AUTHENTIK_BOOTSTRAP_PASSWORD: ${AUTHENTIK_BOOTSTRAP_PASSWORD:?}
+      AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL:-admin@${DOMAIN}}
+    ports:
+      - "127.0.0.1:${AUTHENTIK_PORT:-9000}:9000"
+    volumes:
+      - ./dockerdata/authentik/media:/media
+      - ./dockerdata/authentik/certs:/certs
+    depends_on:
+      authentik-postgres:
+        condition: service_healthy
+      authentik-redis:
+        condition: service_started
+    restart: unless-stopped
+
+  authentik-worker:
+    image: ghcr.io/goauthentik/server:2026.11.1
+    logging: *default-logging
+    command: worker
+    environment: *authentik-env
+    volumes:
+      - ./dockerdata/authentik/media:/media
+      - ./dockerdata/authentik/certs:/certs
+    depends_on:
+      authentik-postgres:
+        condition: service_healthy
+      authentik-redis:
+        condition: service_started
+    restart: unless-stopped

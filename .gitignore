@@ -1,0 +1,15 @@
+.env
+.venv/
+.npm-cache/
+*.bak
+*.bak-*
+backups/
+dockerdata/
+data/
+**/CA.pem
+**/CA.der
+**/*.mobileconfig
+**/certificates/
+.DS_Store
+__pycache__/
+*.pyc

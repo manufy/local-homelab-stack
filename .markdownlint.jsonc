@@ -1,0 +1,10 @@
+{
+  // README starts with a centered logo and badge block, not a heading.
+  "MD041": false,
+  // The logo, the badges and the tables use inline HTML on purpose.
+  "MD033": false,
+  // Prose wraps at 80; tables and code blocks are allowed to be wider.
+  "MD013": { "line_length": 120, "tables": false, "code_blocks": false },
+  // MD060 (table pipe spacing) is new and purely cosmetic.
+  "MD060": false
+}

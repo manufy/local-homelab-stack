@@ -1,0 +1,11 @@
+[Unit]
+Description=Renew the wildcard certificate and upload it to NPMplus
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=YOURUSER
+Group=YOURUSER
+WorkingDirectory=/home/YOURUSER/dev/local-homelab-stack
+ExecStart=/usr/bin/make renew

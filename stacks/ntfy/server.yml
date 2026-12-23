@@ -1,0 +1,10 @@
+# ntfy: push notification server for Kuma (internal use)
+# Change example.test to your domain: it is used in the links ntfy sends.
+base-url: "https://ntfy.example.test"
+listen-http: ":80"
+cache-file: "/var/cache/ntfy/cache.db"
+cache-duration: "12h"
+auth-file: "/var/cache/ntfy/user.db"
+auth-default-access: "deny-all"
+behind-proxy: true
+enable-signup: false

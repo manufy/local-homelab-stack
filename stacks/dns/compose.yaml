@@ -1,0 +1,22 @@
+name: dns-stack
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  technitium:
+    image: technitium/dns-server:15.6.2
+    logging: *default-logging
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+      - "127.0.0.1:${TECHNITIUM_UI_PORT:-5380}:5380"
+    environment:
+      - DNS_SERVER_DOMAIN=${DNS_DOMAIN:-${DOMAIN}}
+      - DNS_SERVER_ADMIN_PASSWORD=${TECHNITIUM_ADMIN_PASSWORD:?falta en .env}
+    volumes:
+      - ./dockerdata/technitium:/etc/dns
+    restart: unless-stopped

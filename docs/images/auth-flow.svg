@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="260" viewBox="0 0 860 260" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="860" height="260" fill="#0f1720"/>
+  <g fill="#cfe3ff" stroke="#4a7fb5" stroke-width="1.5">
+    <rect x="30" y="100" width="150" height="55" rx="8"/>
+    <rect x="240" y="100" width="150" height="55" rx="8"/>
+    <rect x="450" y="100" width="150" height="55" rx="8"/>
+    <rect x="660" y="100" width="150" height="55" rx="8"/>
+  </g>
+  <g fill="#0f1720" text-anchor="middle">
+    <text x="105" y="124">Browser</text>
+    <text x="105" y="142">service.example.test</text>
+    <text x="315" y="124">Proxy</text>
+    <text x="315" y="142">TLS + auth check</text>
+    <text x="525" y="124">IdP</text>
+    <text x="525" y="142">login + token</text>
+    <text x="735" y="124">Service</text>
+    <text x="735" y="142">validates session</text>
+  </g>
+  <g stroke="#7ea8d6" stroke-width="1.5" fill="none" marker-end="url(#b)">
+    <path d="M180 120 H240"/>
+    <path d="M390 115 C420 115 420 70 450 70"/>
+    <path d="M450 95 C420 95 420 140 390 140"/>
+    <path d="M600 120 H660"/>
+  </g>
+  <defs><marker id="b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#7ea8d6"/></marker></defs>
+  <g fill="#8fb3d9" font-size="12">
+    <text x="430" y="60">1. redirect</text>
+    <text x="430" y="160">2. callback</text>
+    <text x="200" y="200">no session → login</text>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+model_list:
+  # Local engine on the host (LM Studio, Ollama, ...). Replace the model ids.
+  - model_name: local-chat
+    litellm_params:
+      model: openai/your-model-id
+      api_base: http://host.docker.internal:1234/v1
+      api_key: lm-studio
+  - model_name: local-ollama
+    litellm_params:
+      model: ollama/your-model-id
+      api_base: http://host.docker.internal:11434
+
+  # Optional: needs OPENROUTER_API_KEY in .env
+  - model_name: openrouter
+    litellm_params:
+      model: openrouter/your-model-id
+      api_key: os.environ/OPENROUTER_API_KEY
+
+litellm_settings:
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

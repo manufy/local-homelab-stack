@@ -1,0 +1,11 @@
+[Unit]
+Description=Unseal OpenBao after a restart
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=YOURUSER
+Group=YOURUSER
+WorkingDirectory=/home/YOURUSER/dev/local-homelab-stack
+ExecStart=/usr/bin/make unseal

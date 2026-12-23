@@ -1,0 +1,26 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.39.0
+    logging: *default-logging
+    command: serve
+    ports:
+      - "127.0.0.1:${NTFY_PORT:-2586}:80"
+    environment:
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./server.yml:/etc/ntfy/server.yml:ro
+      - ./dockerdata/ntfy:/var/cache/ntfy
+    networks:
+      - ops
+    restart: unless-stopped
+
+networks:
+  ops:
+    external: true
+    name: ops-stack_default

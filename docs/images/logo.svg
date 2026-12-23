@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="local-homelab-stack">
+  <defs>
+    <linearGradient id="g" x1="96" y1="92" x2="416" y2="468" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.55" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+
+  <path d="M256 92 L420 224 H384 L256 124 L128 224 H92 Z"
+        fill="url(#g)" filter="url(#glow)"/>
+
+  <g fill="none" stroke="url(#g)" stroke-width="18" stroke-linecap="round">
+    <rect x="128" y="252" width="256" height="56" rx="28"/>
+    <rect x="128" y="332" width="256" height="56" rx="28"/>
+    <rect x="128" y="412" width="256" height="56" rx="28"/>
+  </g>
+
+  <g fill="#22d3ee">
+    <circle cx="128" cy="280" r="9"/>
+    <circle cx="384" cy="280" r="9"/>
+    <circle cx="128" cy="360" r="9"/>
+    <circle cx="384" cy="360" r="9"/>
+  </g>
+</svg>
