@@ -13,7 +13,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `docs/maintaining.md`: how the repository was published, the GitHub settings
   (description, topics, template, social preview) and the release process.
 - `contrib/linux/ntfy-notify.sh`: Linux desktop notifications (`ntfy subscribe`
-  + `notify-send`) for the `kuma` and `updates` topics.
+  and `notify-send`) for the `kuma` and `updates` topics.
 - `docs/platforms.md`: Linux row aligned with the README (partially tested:
   dns, pki and ntfy) and the Linux notification bridge documented.
 
