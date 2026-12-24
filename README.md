@@ -222,6 +222,7 @@ Paths follow the layout in Notes.
 - `docs/backup-restore.md`: what is backed up and how to restore it.
 - `docs/upgrade.md`: updating images and rolling back.
 - `docs/roadmap.md`: known gaps and what would help most.
+- `docs/maintaining.md`: how it was published, GitHub settings and how to release.
 - `docs/fork-checklist.md`: every placeholder to replace when adapting it.
 - `docs/faq.md`: common questions.
 - `scripts/README.md`: what each script does and its prerequisites.

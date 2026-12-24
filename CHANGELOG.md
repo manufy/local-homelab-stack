@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `docs/maintaining.md`: how the repository was published, the GitHub settings
+  (description, topics, template, social preview) and the release process.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added

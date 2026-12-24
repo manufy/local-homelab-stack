@@ -227,6 +227,7 @@ Las rutas siguen el esquema de Notas.
 - `docs/backup-restore.md`: qué se copia y cómo restaurarlo.
 - `docs/upgrade.md`: actualizar imágenes y volver atrás.
 - `docs/roadmap.md`: huecos conocidos y qué ayudaría más.
+- `docs/maintaining.md`: cómo se publicó, ajustes de GitHub y cómo sacar una versión.
 - `docs/fork-checklist.md`: todos los placeholders a cambiar al adaptarlo.
 - `docs/faq.md`: preguntas frecuentes.
 - `scripts/README.md`: qué hace cada script y sus requisitos.
