@@ -153,7 +153,7 @@ macOS app; drop them if you do not use it.
 | Platform | Status | Notes |
 |---|---|---|
 | macOS (Apple Silicon) | Tested | OrbStack or Docker Desktop |
-| Linux | Expected | Docker Engine 20.10+; see `docs/platforms.md` |
+| Linux | Partially tested | Ubuntu 26.04: dns, pki and ntfy verified; see `docs/platforms.md` |
 | Windows | Via WSL2 | Run the stack inside WSL2; native PowerShell is not supported |
 
 See [`docs/platforms.md`](docs/platforms.md) for DNS, CA trust, backups and port

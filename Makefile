@@ -15,7 +15,7 @@ PROFILE :=
 
 .DEFAULT_GOAL := help
 
-.PHONY: help bootstrap init network doctor fork-check config lint up up-ai down ps logs backup unseal renew restore-test
+.PHONY: help bootstrap init network doctor fork-check dirs config lint up up-ai down ps logs backup unseal renew restore-test
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -40,6 +40,9 @@ network: ## Create the shared external network if it does not exist
 
 doctor: ## Check docker, ports, .env, CA, network and DNS before starting
 	@scripts/doctor.sh
+
+dirs: ## Create the dockerdata directories (fixes ownership on Linux)
+	@scripts/prepare-dirs.sh
 
 fork-check: ## Report placeholders left after adapting the template
 	@scripts/fork-check.sh
@@ -67,7 +70,7 @@ lint: ## shellcheck the scripts and markdownlint the docs (if installed)
 
 # First run: follow "Getting started" in README.md. OpenBao must issue the
 # root CA (stacks/pki/ca-site/CA.pem) before pki and ops can start.
-up: network ## Start every stack in order (dns, pki, ops, ntfy)
+up: network dirs ## Start every stack in order (dns, pki, ops, ntfy)
 	@for s in $(STACKS); do \
 	  case $$s in pki|ops) \
 	    [ -f stacks/pki/ca-site/CA.pem ] || { echo "stacks/pki/ca-site/CA.pem is missing: export the root CA first (docs/operations.md)"; exit 1; } \

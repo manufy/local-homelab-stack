@@ -54,7 +54,8 @@ Check with `systemctl list-timers 'homelab-*'` and
 
 - `pki-unseal` is only useful with Shamir unsealing: it reads the shares from
   `~/.secrets/pki/`. If you move to auto-unseal, drop it.
-- `ntfy-notify` is macOS-only: it bridges the `kuma` topic to Notification
-  Center. On Linux, use the ntfy app or a webhook.
+- `ntfy-notify` on macOS bridges `kuma`/`updates` to Notification Center. On
+  Linux use `contrib/linux/ntfy-notify.sh` (ntfy subscribe + `notify-send`) or
+  the ntfy mobile app.
 - Backups contain secrets (unseal shares, root token, `.env`). Keep the
   destination on an encrypted disk.

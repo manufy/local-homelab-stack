@@ -42,6 +42,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `.github/PULL_REQUEST_TEMPLATE.md` and an issue contact link for security
   reports.
 - A quick start block and a one-line summary at the top of both READMEs.
+- `make dirs` / `scripts/prepare-dirs.sh`: creates the `dockerdata/`
+  directories and fixes their ownership on Linux (OpenBao runs as uid 100).
 - `docs/fork-checklist.md` and `make fork-check`: every placeholder to replace
   when adapting the template, and a check for the ones still left.
 - `make doctor` now compares `AUTHENTIK_TRUSTED_PROXY_CIDRS` with the real
@@ -75,6 +77,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `timeout-minutes` and `persist-credentials: false`.
 
 ### Fixed
+
+- `stacks/dns/.env.example` now defines `DOMAIN`, so `docker compose` no longer
+  warns `The "DOMAIN" variable is not set` on every command.
+- OpenBao could not start on native Linux (`permission denied` on
+  `/openbao/data/vault.db`); `make dirs` fixes the bind mount ownership.
 
 - `docs/operations.md` and `docs/walkthrough.md` show how to run `bao` without
   installing the CLI on the host (a `docker exec` helper), and operations.md now

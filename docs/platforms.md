@@ -6,7 +6,7 @@ minor changes; Windows is supported through WSL2.
 | Platform | Status | Notes |
 |---|---|---|
 | macOS (Apple Silicon) | Tested | OrbStack or Docker Desktop |
-| Linux | Expected | Docker Engine 20.10+; see port 53 and CA notes |
+| Linux | Partially tested | Ubuntu 26.04: dns, pki and ntfy verified. Docker Engine 20.10+; see port 53 and CA notes |
 | Windows | Via WSL2 | Run the stack inside WSL2; native PowerShell is not supported |
 
 ## Docker
@@ -40,6 +40,25 @@ The stack expects `*.$DOMAIN` to resolve to `127.0.0.1` on the host.
 - Linux: `systemd` timers in `contrib/systemd/`.
 - Windows: Task Scheduler running the scripts inside WSL2.
 
+## Linux: bind mount ownership
+
+On native Linux a bind-mounted directory is created as `root:root`, and a
+container that runs as a non-root user cannot write to it. On macOS the Docker
+VM hides this. OpenBao runs as uid 100, so its data directory needs that owner:
+
+```sh
+make dirs     # creates dockerdata/ and fixes the ownership (uses sudo)
+```
+
+`make up` runs it for you. By hand:
+
+```sh
+sudo chown -R 100:1000 stacks/pki/dockerdata/openbao
+```
+
+Without it, `pki-openbao` restarts with
+`failed to open bolt file: /openbao/data/vault.db: permission denied`.
+
 ## Notifications (macOS)
 
 `scripts/ntfy-mac-notify-message.sh` shows notifications through
@@ -54,8 +73,11 @@ cp -R "$(brew --prefix terminal-notifier)/Terminal Notifier.app" \
 ```
 
 The script expects it at `~/Applications/homelab/Terminal Notifier.app`; edit
-the path in `scripts/ntfy-mac-notify-message.sh` if you keep it elsewhere. On
-Linux, use the ntfy app or a webhook instead.
+the path in `scripts/ntfy-mac-notify-message.sh` if you keep it elsewhere.
+
+On Linux, `contrib/linux/ntfy-notify.sh` subscribes to the same topics and shows
+them with `notify-send` (libnotify); pair it with a systemd user unit. The ntfy
+mobile app is also an option.
 
 ## Paths
 

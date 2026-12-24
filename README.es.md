@@ -158,7 +158,7 @@ de macOS; bórralos si no lo usas.
 | Plataforma | Estado | Notas |
 |---|---|---|
 | macOS (Apple Silicon) | Probado | OrbStack o Docker Desktop |
-| Linux | Previsto | Docker Engine 20.10+; ver `docs/platforms.md` |
+| Linux | Parcialmente probado | Ubuntu 26.04: dns, pki y ntfy verificados; ver `docs/platforms.md` |
 | Windows | Vía WSL2 | Ejecuta el stack dentro de WSL2; PowerShell nativo no está soportado |
 
 Consulta [`docs/platforms.md`](docs/platforms.md) para DNS, confianza de la CA,
