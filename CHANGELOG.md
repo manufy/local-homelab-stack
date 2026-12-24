@@ -17,6 +17,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `docs/platforms.md`: Linux row aligned with the README (partially tested:
   dns, pki and ntfy) and the Linux notification bridge documented.
 
+### Fixed
+
+- `stacks/dns/.env.example` now defines `DOMAIN`, so `docker compose` no longer
+  warns `The "DOMAIN" variable is not set` on every command.
+- OpenBao could not start on native Linux (`permission denied` on
+  `/openbao/data/vault.db`); `make dirs` fixes the bind mount ownership.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added
@@ -83,11 +90,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `timeout-minutes` and `persist-credentials: false`.
 
 ### Fixed
-
-- `stacks/dns/.env.example` now defines `DOMAIN`, so `docker compose` no longer
-  warns `The "DOMAIN" variable is not set` on every command.
-- OpenBao could not start on native Linux (`permission denied` on
-  `/openbao/data/vault.db`); `make dirs` fixes the bind mount ownership.
 
 - `docs/operations.md` and `docs/walkthrough.md` show how to run `bao` without
   installing the CLI on the host (a `docker exec` helper), and operations.md now
